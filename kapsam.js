@@ -253,4 +253,25 @@ async function caprazRapor(kapsam, bitis) {
   };
 }
 
-module.exports = { kaydet, tablo, ozet, hucre, html, excelSayfasi, eksikler, tamamlandi, hatalilar, caprazRapor, turBasladi, turBitti, turRaporu };
+// Test dosyası düzeltmeleri (her biri bir kez uygulanır, _kapsam._duzeltmeler'de kayıtlı): o türlerin eski sonuçları silinir,
+// döner: kapatılacak uyarı anahtarları ("site/ürün#tür"). Sebep: hata testin kendi dosyasındaydı, uygulamada değil.
+const TEST_DOSYASI_DUZELTME = [
+  { id: '2026-12-03-jpg-svg', turler: ['jpg', 'svg'],
+    neden: 'JPG: DPI sadece JFIF\'teydi, GS uploader 257 DPI okuyup "Width Exceeded" dedi (gerçek JPG FastDTF\'te sorunsuz); SVG: içindeki yazı yüzünden builder reddetti' },
+];
+function duzeltmeleriUygula(kapsam, uyarilar = {}) {
+  const kapat = [];
+  for (const d of TEST_DOSYASI_DUZELTME) {
+    if ((kapsam._duzeltmeler ||= []).includes(d.id)) continue;
+    for (const [key, m] of Object.entries(kapsam)) {
+      if (key.startsWith('_')) continue;
+      for (const e of d.turler) if (m[e]) { delete m[e]; kapat.push(`${key}#${e}`); }
+    }
+    // Kapsamda kaydı olmasa da o türlerdeki bütün açık uyarılar
+    for (const k of Object.keys(uyarilar)) if (d.turler.some(e => k.endsWith('#' + e)) && !kapat.includes(k)) kapat.push(k);
+    kapsam._duzeltmeler.push(d.id);
+  }
+  return kapat;
+}
+
+module.exports = { duzeltmeleriUygula, TEST_DOSYASI_DUZELTME, kaydet, tablo, ozet, hucre, html, excelSayfasi, eksikler, tamamlandi, hatalilar, caprazRapor, turBasladi, turBitti, turRaporu };

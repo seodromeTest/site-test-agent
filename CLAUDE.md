@@ -148,6 +148,12 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
 - **Ekran görüntüleri:** ilk denemenin (`ilk-deneme-…-<uzantı>-….jpg`) ve iki denemede de takılanın (`hata-…-<uzantı>-….jpg`)
   görüntüsü turun Artifacts'ine kaydedilir; kapsam kaydında tur sayfası linki + dosya adı. Çapraz kontrol Excel'inde
   "Ekran görüntüsü" sütunu (Tur sayfası → Artifacts → dosya; 14 gün, GitHub girişi gerekir); Uyarı/ACİL mailinde tur linki.
+- **Çapraz kontrol sonucu (28 Kasım) ve test dosyası düzeltmesi (3 Aralık):** gerçek sorunlar: builder AI/EPS (dripapps), Ohio
+  Cloudlift AI ("File type not allowed"). Doğrulanacak: GS uploader PSD/EPS/AI yüklemesi bitmiyor. Test kaynaklı çıktı ve düzeltildi:
+  builder SVG (test SVG'sinde yazı vardı → builder "convert text to outlines" diyordu) ve GS uploader JPG (DPI sadece JFIF'teydi →
+  257 DPI okunup "Width Exceeded"; kullanıcı gerçek JPG ile FastDTF'te denedi, sorunsuz). `uret.py`: SVG yazısız, JPG EXIF'te de 300
+  DPI. `kapsam.js` TEST_DOSYASI_DUZELTME: o türlerin eski sonuçları bir kez silinir (doğrulanmış sorun diye atlanmasın), açık
+  uyarıları sessizce kapanır.
 - Make'te saatlik senaryo kalıcı (10203711; yukarıda). Make planı sınırı (ayda ~730 başlatma) ve upload
   uygulamalarının yükleme/depolama sınırları (saatte ~9 yükleme ≈ günde ~216, 24'ü builder kaydı) kullanıcıda.
 - Genel test sırasında saatlik turlar sıraya girer (concurrency group), araya düşenler atlanır; sorun değil.
