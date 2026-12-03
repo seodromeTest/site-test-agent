@@ -117,13 +117,13 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
   Saatlik testte ürünün her turunda SIRADAKİ tek tür yüklenir (tur no = saat no / sitedeki ürün sayısı; sıra
   `FORMAT_SIRASI`). Arizona Cloudlift sadece PNG; Eagle builder svg almaz, Eagle GS uploader webp almaz; Chili builder psd
   almaz; tif sadece Ohio Cloudlift. Uyarı mailinde test dosyasının adı yazar. `--format <uzantı>` deneme için türü zorlar.
-- **Builder + AI = GERÇEK BULGU (23 Kasım):** firmanın gerçek Illustrator dosyası (Drive test klasörü, DENEME.ai, PDF uyumlu,
-  AIPrivateData var) FastDTF builder'a müşteri gibi "Upload Image(s)" → dosya seçici ile verildi: yükleme isteği hiç gitmedi,
-  builder'da 0 görsel, hata mesajı yok. Kontrol olarak test PDF'i aynı yoldan yüklendi: POST admin.dripappsserver.com/api/builder/
-  upload/image gitti, görsel geldi. Builder "Supported formats"da ai/eps yazıyor ama ai'yi sessizce yok sayıyor. İlk saatlik turda
-  5 sitede (FastDTF, Chili, DTF Nash, Ohio, Legend) test ai/eps aynı şekilde takıldı → uygulama (dripapps) tarafı. Gerçek EPS
-  örneği yok (klasörde sadece ai). Kullanıcı ekibe/dripapps'e iletecek; düzelene kadar ai/eps builder sırasında yok (`saatlik.js`
-  BUILDER), düzelince geri eklenecek. GS uploader ve Ohio Cloudlift'te ai/eps sırada.
+- **Builder/Cloudlift + AI/EPS = TEST KAYNAKLIYDI (3 Aralık):** Playwright yoldan verilen dosyada .ai'yi "application/illustrator",
+  .eps'yi "image/x-eps" bildiriyor; Chrome (müşteri) ikisini de "application/postscript" bildiriyor ve uygulamalar onu bekliyor →
+  builder sessizce yok sayıyor, Ohio Cloudlift "File type not allowed" diyordu. Kullanıcı elle denedi: AI builder'da, GS uploader'da,
+  Ohio'da çalışıyor; EPS GS uploader'da çalışıyor. Düzeltme: `apps.js` dosyaVer (ai/eps buffer + application/postscript; tüm
+  uygulamaların setInputFiles'ı bundan geçer), FastDTF builder'da AI ile doğrulandı (yükleme isteği gitti, dosya geldi). Builder
+  sırasına ai/eps geri eklendi, BILINEN_SORUN boş. GS uploader AI/EPS/PSD dönüşümü uzun → "Upload Complete" için 4 dk.
+  ÖNCEKİ NOT YANLIŞTI: 23 Kasım'daki "gerçek Illustrator dosyasıyla doğrulandı" denemesi de aynı yanlış MIME ile yapılmıştı.
 - **Dosya türü kapsamı (`kapsam.js`, 23 Kasım):** saatlik test her turda "site/ürün/tür → geçti mi, ne zaman" bilgisini
   `results/state.json` içinde `_kapsam` anahtarına yazar (uyarı durumuyla aynı cache; ayrı dosya yok, cache yolu değişmesin diye).
   Haftalık genel test mailine ve Excel'ine (sayfa "Dosya türleri") ürün × tür tablosu ekler: ✅ geçti, ❌ takıldı (adım), ⏳ sırası
@@ -148,12 +148,16 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
 - **Ekran görüntüleri:** ilk denemenin (`ilk-deneme-…-<uzantı>-….jpg`) ve iki denemede de takılanın (`hata-…-<uzantı>-….jpg`)
   görüntüsü turun Artifacts'ine kaydedilir; kapsam kaydında tur sayfası linki + dosya adı. Çapraz kontrol Excel'inde
   "Ekran görüntüsü" sütunu (Tur sayfası → Artifacts → dosya; 14 gün, GitHub girişi gerekir); Uyarı/ACİL mailinde tur linki.
-- **Çapraz kontrol sonucu (28 Kasım) ve test dosyası düzeltmesi (3 Aralık):** gerçek sorunlar: builder AI/EPS (dripapps), Ohio
-  Cloudlift AI ("File type not allowed"). Doğrulanacak: GS uploader PSD/EPS/AI yüklemesi bitmiyor. Test kaynaklı çıktı ve düzeltildi:
+- **Çapraz kontrol sonucu (28 Kasım) ve test düzeltmeleri (3 Aralık):** dosya türü hatalarının HEPSİ test kaynaklı çıktı (kullanıcı
+  elle doğruladı): builder/Ohio AI-EPS (yanlış MIME, yukarıda), GS uploader PSD/EPS/AI (dönüşüm 2 dk'yı aşıyordu). Test kaynaklı çıktı ve düzeltildi:
   builder SVG (test SVG'sinde yazı vardı → builder "convert text to outlines" diyordu) ve GS uploader JPG (DPI sadece JFIF'teydi →
   257 DPI okunup "Width Exceeded"; kullanıcı gerçek JPG ile FastDTF'te denedi, sorunsuz). `uret.py`: SVG yazısız, JPG EXIF'te de 300
   DPI. `kapsam.js` TEST_DOSYASI_DUZELTME: o türlerin eski sonuçları bir kez silinir (doğrulanmış sorun diye atlanmasın), açık
   uyarıları sessizce kapanır.
+- **Gerçek bulgu (3 Aralık):** FastDTF sepetinde GS uploader ürünlerinde (PNG dahil) yanlış "No design attached to this gang sheet"
+  uyarısı. Kaynak Upload Studio'nun sepet scripti (`cart-upload-display.js`, extension fast-dtf-transfer): "upload ürünü" saydığı
+  satırda kendi kimliğini (`_ul_upload_id` / "Sheet Identity") arıyor; GS uploader "Uploaded File" yazdığı için bulamıyor.
+  Checkout'u engellemiyor (kullanıcı denedi). Çözüm site/uygulama tarafında; test henüz bu uyarıyı kontrol etmiyor.
 - Make'te saatlik senaryo kalıcı (10203711; yukarıda). Make planı sınırı (ayda ~730 başlatma) ve upload
   uygulamalarının yükleme/depolama sınırları (saatte ~9 yükleme ≈ günde ~216, 24'ü builder kaydı) kullanıcıda.
 - Genel test sırasında saatlik turlar sıraya girer (concurrency group), araya düşenler atlanır; sorun değil.
