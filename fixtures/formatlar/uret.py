@@ -42,7 +42,7 @@ def svg(w_in, h_in, label):
             shapes.append(f'<circle cx="{x + 1.6}" cy="{y + 1.6}" r="1.4" fill="rgb({r},{g},{b})"/>' if k % 2 else
                           f'<rect x="{x + 0.2}" y="{y + 0.2}" width="2.8" height="2.8" rx="0.3" fill="rgb({r},{g},{b})"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_in}in" height="{h_in}in" viewBox="0 0 {w_in} {h_in}">'
-            + ''.join(shapes) + f'<text x="{w_in / 2}" y="{h_in - 0.4}" font-size="0.4" text-anchor="middle" font-family="Arial">{label}</text></svg>')
+            + ''.join(shapes) + '</svg>')  # yazı yok: builder canlı yazılı SVG'yi reddediyor ("convert text to outlines"), 3 Aralık
 
 def ps_body(w_in, h_in):
     """PostScript/PDF ortak: punto cinsinden dolgu kareleri ve daireler (vektör)."""
@@ -84,7 +84,10 @@ for name, (w, h) in SETS.items():
     im = raster(w, h, f'{w}" x {h}" 300 DPI')
     png = os.path.join(d, base + '.png')
     im.save(png, dpi=(DPI, DPI), optimize=True)
-    im.convert('RGB').save(os.path.join(d, base + '.jpg'), dpi=(DPI, DPI), quality=90)   # JPG'de şeffaflık yok: beyaz zemin
+    # JPG'de şeffaflık yok: beyaz zemin. DPI hem JFIF'e hem EXIF'e (Photoshop gibi): GS uploader sadece JFIF'li dosyayı 257 DPI
+    # okuyup "Width Exceeded" diyordu (3 Aralık; kullanıcı gerçek JPG ile FastDTF'te sorunsuz denedi)
+    exj = Image.Exif(); exj[0x011A] = DPI; exj[0x011B] = DPI; exj[0x0128] = 2
+    im.convert('RGB').save(os.path.join(d, base + '.jpg'), dpi=(DPI, DPI), quality=90, exif=exj.tobytes())
     # WEBP'nin kendi DPI alanı yok: 300 DPI EXIF'e (XResolution/YResolution, birim inç) yazılır
     ex = Image.Exif(); ex[0x011A] = DPI; ex[0x011B] = DPI; ex[0x0128] = 2
     im.save(os.path.join(d, base + '.webp'), lossless=True, quality=100, exif=ex.tobytes())

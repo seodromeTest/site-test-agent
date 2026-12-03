@@ -221,6 +221,25 @@ async function deneme(ad, fn) {
     const plan = saat => cp.execFileSync('node', ['-e', `const r=Date.now;Date.now=()=>${saat}*3600000+60000;process.argv=['node','run.js','--mode','hourly','--plan'];require('./run.js')`], { cwd: __dirname }).toString().trim().split('\n')[0].split(':')[0];
     assert.notEqual(plan(500000), plan(500001));
   });
+  await deneme('Test dosyası düzeltmesi: JPG/SVG eski sonuçları bir kez silinir, o türlerin uyarıları kapanır; test dosyaları düzgün (3 Aralık)', () => {
+    const K = require('./kapsam');
+    const k = { 'fastdtftransfer.com/custom-dtf-transfer': { jpg: { ok: false, hataSayisi: 2 }, png: { ok: true } },
+      'dtfnash.com/uv-dtf-gang-sheet': { svg: { ok: false, hataSayisi: 2 }, pdf: { ok: true } } };
+    const uyarilar = { 'fastdtftransfer.com/custom-dtf-transfer#jpg': { level: 'acil' }, 'dtfnash.com/uv-dtf-gang-sheet#svg': { level: 'uyari' },
+      'legendtransfers.com/dtf-gang-sheet#jpg': { level: 'acil' }, 'eagledtfprint.com/dtf-gang-sheet-upload#psd': { level: 'uyari' } };
+    const kapat = K.duzeltmeleriUygula(k, uyarilar);
+    assert.ok(!k['fastdtftransfer.com/custom-dtf-transfer'].jpg && k['fastdtftransfer.com/custom-dtf-transfer'].png);
+    assert.ok(!k['dtfnash.com/uv-dtf-gang-sheet'].svg && k['dtfnash.com/uv-dtf-gang-sheet'].pdf);
+    assert.deepEqual(kapat.sort(), ['dtfnash.com/uv-dtf-gang-sheet#svg', 'fastdtftransfer.com/custom-dtf-transfer#jpg', 'legendtransfers.com/dtf-gang-sheet#jpg']);
+    assert.deepEqual(K.duzeltmeleriUygula(k, uyarilar), []);   // ikinci kez uygulanmaz
+    // Test dosyaları: SVG'de yazı yok, JPG'de EXIF'te 300 DPI
+    for (const d of ['gangsheet', 'builder']) {
+      const dir = `${__dirname}/fixtures/formatlar/${d}`;
+      assert.ok(!/<text/.test(fs.readFileSync(`${dir}/${fs.readdirSync(dir).find(f => f.endsWith('.svg'))}`, 'utf8')), `${d} svg yazı içeriyor`);
+      const jpg = fs.readFileSync(`${dir}/${fs.readdirSync(dir).find(f => f.endsWith('.jpg'))}`);
+      assert.ok(jpg.includes(Buffer.from('Exif')), `${d} jpg EXIF yok`);
+    }
+  });
   const flow = (steps, extra = {}) => ({ ok: !steps.some(s => !s.ok), steps, title: 'X', id: 'x', ...extra });
   const ok = n => ({ name: n, ok: true }), bad = (n, error = 'hata') => ({ name: n, ok: false, error });
   await deneme('Seviye: sepete ekleme / sepet / checkout / ana sayfa → ACİL', () => {
