@@ -2,6 +2,16 @@
 // Site dosyaları ürünleri bu uygulamalarla eşler: product(handle, başlık, uygulama).
 // Her akış: ürün sayfasını aç → test görselini yükle → sepete ekle (sepet doğrulaması run.js / matrix.js'de).
 const path = require('path');
+const fs = require('fs');
+// Dosyayı gerçek Chrome'un bildirdiği türle (MIME) ver. Playwright yoldan verilen dosyada .ai'yi "application/illustrator",
+// .eps'yi "image/x-eps" bildiriyor; Chrome (müşteri) ikisini de "application/postscript" bildiriyor ve uygulamalar onu bekliyor.
+// Bu yüzden builder AI/EPS'yi sessizce yok sayıyor, Cloudlift "File type not allowed" diyordu (3 Aralık; kullanıcı elle denedi:
+// AI builder'da, GS uploader'da ve Ohio Cloudlift'te çalışıyor).
+const CHROME_MIME = { ai: 'application/postscript', eps: 'application/postscript' };
+const dosyaVer = file => {
+  const ext = path.extname(file).slice(1).toLowerCase();
+  return CHROME_MIME[ext] ? { name: path.basename(file), mimeType: CHROME_MIME[ext], buffer: fs.readFileSync(file) } : file;
+};
 
 // Builder dosya adını kısaltarak gösteriyor: adın ilk kısmıyla eşleştir
 const fileLabel = file => new RegExp(path.basename(file).slice(0, 10).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -29,7 +39,7 @@ const uploadStudio = () => ({
   },
   async run(page, step, file, notes, hooks = {}) {
     await step('Upload', async () => {
-      await page.locator('input.ump__input').setInputFiles(file);
+      await page.locator('input.ump__input').setInputFiles(dosyaVer(file));
       const failed = page.getByText(/Upload failed/i).first();
       await page.getByText(/ready ·/i).first().or(failed).waitFor({ timeout: hooks.uploadTimeout || 120000 });
       if (await failed.isVisible()) {
@@ -59,8 +69,10 @@ const gsUploader = () => ({
   },
   async run(page, step, file, notes, hooks = {}) {
     await step('Upload', async () => {
-      await page.locator('#gs-file-input').setInputFiles(file);
-      await page.getByText('Upload Complete').waitFor({ timeout: hooks.uploadTimeout || 120000 });
+      await page.locator('#gs-file-input').setInputFiles(dosyaVer(file));
+      // AI/EPS/PSD'yi uygulama PDF'e çeviriyor, uzun sürebiliyor (3 Aralık): bu türlerde 4 dk beklenir
+      const yavas = /\.(ai|eps|psd)$/i.test(file);
+      await page.getByText('Upload Complete').waitFor({ timeout: hooks.uploadTimeout || (yavas ? 240000 : 120000) });
     });
     await hooks.afterUpload?.();
     await step('Onay kutusu', async () => {
@@ -104,7 +116,7 @@ const gsStudio = ({ input = 'input.i2s-hidden, #gs-i2s-file-input, input[type=fi
       const loadErr = page.getByText(/Could not load Image to Sheet/i).first();
       await fileInput.or(loadErr).first().waitFor({ state: 'attached', timeout: 60000 });
       if (await loadErr.count()) throw new Error('Upload alanı yüklenemedi: ' + (await loadErr.innerText()).slice(0, 160));
-      await fileInput.setInputFiles(file);
+      await fileInput.setInputFiles(dosyaVer(file));
       // Fiyat hesaplanamazsa uygulama "Pricing is unavailable" ya da "Too many requests" (hız sınırı) gösteriyor
       // ve Add to cart kapanıyor. Hız sınırında uygulamanın kendi Retry butonuyla 2 kez tekrar dene.
       // Fiyat "…$2.30 each" ya da Basic sürümde "$0.26 × 1 = $0.26" şeklinde yazıyor
@@ -178,7 +190,7 @@ const builder = () => ({
       else notes.push('Builder başlangıç ekranı olmadan doğrudan düzenleyiciyle açıldı');
     });
     await step('Upload', async () => {
-      await fr.locator('input[type=file]').first().setInputFiles(file);
+      await fr.locator('input[type=file]').first().setInputFiles(dosyaVer(file));
       await fr.getByText(fileLabel(file)).first().waitFor({ timeout: hooks.uploadTimeout || 90000 });
     });
     await step('Görseli sheet\'e yerleştir', async () => {
@@ -276,7 +288,7 @@ const cloudlift = () => ({
       // Yükleme alanı uygulamanın scripti çalışınca oluşuyor
       const input = form.locator('input.filepond--browser').first();
       await input.waitFor({ state: 'attached', timeout: 60000 });
-      await input.setInputFiles(file);
+      await input.setInputFiles(dosyaVer(file));
       // filepond her dosyanın durumunu data-filepond-item-state ile gösterir: bitti / hata
       const done = form.locator('.filepond--item[data-filepond-item-state="processing-complete"]').first();
       const failed = form.locator('.filepond--item[data-filepond-item-state*="error"], .filepond--item[data-filepond-item-state="load-invalid"]').first();
@@ -342,7 +354,7 @@ const ssMatrix = ({ areas = ['full_front'] } = {}) => ({
         // Önizleme hemen çıkıyor ama dosya sunucuya ayrıca yükleniyor. Sıralı: dosyayı seç, sonra sayfanın
         // başlattığı yükleme isteği bitene kadar bekle, sonra oturum kaydında o istek hata vermiş mi bak.
         const m = hooks.log?.mark();
-        await input.setInputFiles(file);
+        await input.setInputFiles(dosyaVer(file));
         if (hooks.log) {
           const pending = await hooks.log.settle(90000);
           if (pending) throw new Error(`"${areaTr(a)}" alanı: dosya 90 sn içinde sunucuya yüklenmedi`);
@@ -430,4 +442,4 @@ const product = (base, handle, title, app) => {
   return { id: h, title: `${title} (${app.appName})`, url: `${base}/products/${h}${q ? '?' + q : ''}`, expectProduct: title, ...app };
 };
 
-module.exports = { uploadStudio, gsUploader, gsStudio, builder, cloudlift, pageCheck, product, ssMatrix, ssLayoutScan, ssQuantity, SS_WIDGET };
+module.exports = { dosyaVer, CHROME_MIME, uploadStudio, gsUploader, gsStudio, builder, cloudlift, pageCheck, product, ssMatrix, ssLayoutScan, ssQuantity, SS_WIDGET };

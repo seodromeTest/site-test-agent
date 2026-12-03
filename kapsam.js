@@ -258,6 +258,8 @@ async function caprazRapor(kapsam, bitis) {
 const TEST_DOSYASI_DUZELTME = [
   { id: '2026-12-03-jpg-svg', turler: ['jpg', 'svg'],
     neden: 'JPG: DPI sadece JFIF\'teydi, GS uploader 257 DPI okuyup "Width Exceeded" dedi (gerçek JPG FastDTF\'te sorunsuz); SVG: içindeki yazı yüzünden builder reddetti' },
+  { id: '2026-12-03-ai-eps-mime', turler: ['ai', 'eps', 'psd'],
+    neden: 'Test AI/EPS dosyasını yanlış MIME ile veriyordu (application/illustrator, image/x-eps; Chrome application/postscript); GS uploader PSD/AI/EPS dönüşümü 2 dk\'yı aşıyordu (artık 4 dk). Kullanıcı elle denedi: hepsi çalışıyor' },
 ];
 function duzeltmeleriUygula(kapsam, uyarilar = {}) {
   const kapat = [];

@@ -8,9 +8,8 @@
 // "Supported formats" yazısı). Saatlik testte ürünün her turunda bunlardan SIRADAKİ tek dosya yüklenir
 // (fixtures/formatlar/gangsheet|builder/, hepsi 300 DPI ya da vektör). Sıra: FORMAT_SIRASI.
 const FORMAT_SIRASI = ['png', 'jpg', 'pdf', 'svg', 'psd', 'ai', 'eps', 'webp', 'tif'];
-// Builder ai/eps de kabul ettiğini söylüyor ama dosya seçilince hiçbir şey yapmıyor (yükleme isteği yok, hata mesajı yok).
-// 23 Kasım: firmanın gerçek Illustrator dosyasıyla da doğrulandı (CLAUDE.md "Builder + AI"). Uygulama düzelene kadar sırada yok.
-const BUILDER = ['png', 'jpg', 'svg', 'psd', 'pdf'];
+// 23 Kasım–3 Aralık arası builder'da ai/eps sırada yoktu (sanılan sorun test kaynaklıydı: apps.js dosyaVer, yanlış MIME).
+const BUILDER = ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf'];
 const BUILDER_WEBP = [...BUILDER, 'webp'];
 const GS_UPLOADER = ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf', 'webp'];
 const formatlar = {
@@ -48,21 +47,16 @@ const formatlar = {
   'eagledtfprint.com/uv-dtf-gang-sheet': ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf'],
   'eagledtfprint.com/glitter-dtf-gang-sheets': ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf'],
   'eagledtfprint.com/upload-your-glow-in-the-dark-dtf-gang-sheet': ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf'],
-  'eagledtfprint.com/build-dtf-gang-sheet': ['png', 'jpg', 'psd', 'pdf'],               // builder, svg yok (ai/eps geçici olarak yok, yukarıda)
-  'eagledtfprint.com/uv-gang-sheet-builder': ['png', 'jpg', 'psd', 'pdf'],
-  'eagledtfprint.com/glitter-dtf-gang-sheet-builder': ['png', 'jpg', 'psd', 'pdf'],
-  'eagledtfprint.com/glow-dark-dtf-gang-sheet': ['png', 'jpg', 'psd', 'pdf'],
-  'chilitransfers.com/dtf-gang-sheet-builder': ['png', 'jpg', 'svg', 'pdf'],           // builder, psd yok (ai/eps geçici olarak yok)
-  'chilitransfers.com/uv-dtf-gang-sheet-builder': ['png', 'jpg', 'svg', 'pdf'],
+  'eagledtfprint.com/build-dtf-gang-sheet': ['png', 'jpg', 'psd', 'ai', 'eps', 'pdf'],               // builder, svg yok
+  'eagledtfprint.com/uv-gang-sheet-builder': ['png', 'jpg', 'psd', 'ai', 'eps', 'pdf'],
+  'eagledtfprint.com/glitter-dtf-gang-sheet-builder': ['png', 'jpg', 'psd', 'ai', 'eps', 'pdf'],
+  'eagledtfprint.com/glow-dark-dtf-gang-sheet': ['png', 'jpg', 'psd', 'ai', 'eps', 'pdf'],
+  'chilitransfers.com/dtf-gang-sheet-builder': ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf'],           // builder, psd yok
+  'chilitransfers.com/uv-dtf-gang-sheet-builder': ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf'],
 };
 
 // Uygulamanın kabul ettiğini söylediği ama bilinen bir sorun yüzünden sırada olmayan türler (haftalık kapsam tablosunda ⚠️)
-const BILINEN_SORUN = {
-  'Build a Gang Sheet': {
-    ai: 'builder AI dosyasını kabul ettiğini söylüyor ama seçilince hiçbir şey yapmıyor (yükleme isteği yok, hata mesajı yok); gerçek Illustrator dosyasıyla doğrulandı (23 Kasım)',
-    eps: 'test EPS dosyası AI ile aynı şekilde takıldı (23 Kasım); gerçek EPS örneğiyle denenmedi',
-  },
-};
+const BILINEN_SORUN = {}; // şu an yok (builder ai/eps 3 Aralık'ta test kaynaklı çıktı)
 
 module.exports = {
   FORMAT_SIRASI,

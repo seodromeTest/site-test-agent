@@ -139,7 +139,7 @@ async function deneme(ad, fn) {
     assert.equal(satir('uv-dtf-gang-sheet').psd.durum, 'ok');
     assert.equal(satir('gang-sheet-builder-1').pdf.durum, 'hata');
     assert.equal(satir('uv-dtf-gang-sheet').png.durum, 'bekliyor');
-    assert.equal(satir('uv-dtf-gang-sheet').ai.durum, 'bilinen');   // builder AI: bilinen sorun
+    assert.equal(satir('uv-dtf-gang-sheet').ai.durum, 'bekliyor');  // builder AI 3 Aralık'tan beri sırada (sorun test kaynaklıydı)
     assert.equal(satir('uv-dtf-gang-sheet').webp.durum, 'yok');     // Print Depot builder webp kabul etmiyor
     const toplam = K.tablo({}).reduce((n, r) => n + Object.values(r.hucreler).filter(h => h.durum === 'bekliyor').length, 0);
     assert.equal(toplam, Object.values(SAATLIK.formatlar).reduce((n, v) => n + v.length, 0));
@@ -162,9 +162,9 @@ async function deneme(ad, fn) {
     const h = K.hatalilar(k);
     assert.ok(h.some(r => r.site === 'eagledtfprint.com' && r.tur === 'psd' && r.durum === 'Takıldı'));
     assert.ok(h.every(r => r.durum !== 'Takıldı' || r.tur === 'psd'));
-    assert.ok(h.some(r => r.tur === 'ai' && /Bilinen/.test(r.durum))); // builder AI bilinen sorun da listede
+    assert.ok(!h.some(r => /Bilinen/.test(r.durum)));                // bilinen sorun şu an yok
     const m = await K.caprazRapor(k, sonra);
-    assert.match(m.subject, /tamamlandı – 1 hatalı kombinasyon/);
+    assert.match(m.subject, /tamamlandı – 1 hatalı kombinasyon$/);
     assert.ok(m.sendEmail && m.excel && /\.xlsx$/.test(m.excelName));
   });
   await deneme('Tur raporu: tamamlanan, yarıda kesilen, site atlanan, hiç başlamayan turlar ve tekrar denemeler (24 Kasım)', async () => {
@@ -230,7 +230,7 @@ async function deneme(ad, fn) {
     const kapat = K.duzeltmeleriUygula(k, uyarilar);
     assert.ok(!k['fastdtftransfer.com/custom-dtf-transfer'].jpg && k['fastdtftransfer.com/custom-dtf-transfer'].png);
     assert.ok(!k['dtfnash.com/uv-dtf-gang-sheet'].svg && k['dtfnash.com/uv-dtf-gang-sheet'].pdf);
-    assert.deepEqual(kapat.sort(), ['dtfnash.com/uv-dtf-gang-sheet#svg', 'fastdtftransfer.com/custom-dtf-transfer#jpg', 'legendtransfers.com/dtf-gang-sheet#jpg']);
+    assert.deepEqual(kapat.sort(), ['dtfnash.com/uv-dtf-gang-sheet#svg', 'eagledtfprint.com/dtf-gang-sheet-upload#psd', 'fastdtftransfer.com/custom-dtf-transfer#jpg', 'legendtransfers.com/dtf-gang-sheet#jpg']); // psd: ai/eps/psd düzeltmesi
     assert.deepEqual(K.duzeltmeleriUygula(k, uyarilar), []);   // ikinci kez uygulanmaz
     // Test dosyaları: SVG'de yazı yok, JPG'de EXIF'te 300 DPI
     for (const d of ['gangsheet', 'builder']) {
@@ -239,6 +239,18 @@ async function deneme(ad, fn) {
       const jpg = fs.readFileSync(`${dir}/${fs.readdirSync(dir).find(f => f.endsWith('.jpg'))}`);
       assert.ok(jpg.includes(Buffer.from('Exif')), `${d} jpg EXIF yok`);
     }
+  });
+  await deneme('AI/EPS gerçek Chrome türüyle (application/postscript) verilir; diğer türler yoldan (3 Aralık)', async () => {
+    const { dosyaVer } = require('./apps');
+    const ai = dosyaVer(`${__dirname}/fixtures/formatlar/builder/builder_10x10in_300dpi.ai`);
+    const eps = dosyaVer(`${__dirname}/fixtures/formatlar/gangsheet/gangsheet_22x24in_300dpi.eps`);
+    assert.equal(ai.mimeType, 'application/postscript'); assert.equal(ai.name, 'builder_10x10in_300dpi.ai'); assert.ok(ai.buffer.length > 100);
+    assert.equal(eps.mimeType, 'application/postscript');
+    assert.equal(typeof dosyaVer(`${__dirname}/fixtures/formatlar/builder/builder_10x10in_300dpi.png`), 'string');
+    assert.ok(SAATLIK.formatlar['fastdtftransfer.com/free-dtf-gang-sheet-builder'].includes('ai'));  // builder rotasyonunda yine var
+    const K = require('./kapsam');
+    const k = { 'x.com/p': { ai: { ok: false, hataSayisi: 2 }, png: { ok: true } } };
+    assert.deepEqual(K.duzeltmeleriUygula(k, {}), ['x.com/p#ai']);
   });
   const flow = (steps, extra = {}) => ({ ok: !steps.some(s => !s.ok), steps, title: 'X', id: 'x', ...extra });
   const ok = n => ({ name: n, ok: true }), bad = (n, error = 'hata') => ({ name: n, ok: false, error });
