@@ -9,9 +9,12 @@
 // (fixtures/formatlar/gangsheet|builder/, hepsi 300 DPI ya da vektör). Sıra: FORMAT_SIRASI.
 const FORMAT_SIRASI = ['png', 'jpg', 'pdf', 'svg', 'psd', 'ai', 'eps', 'webp', 'tif'];
 // 23 Kasım–3 Aralık arası builder'da ai/eps sırada yoktu (sanılan sorun test kaynaklıydı: apps.js dosyaVer, yanlış MIME).
-const BUILDER = ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf'];
+// 4 Aralık (kullanıcı isteği): sürekli takılan türler sıradan çıktı, geçenlerle devam (BILINEN_SORUN): builder'da EPS,
+// GS uploader'da PSD, iki GS uploader ürününde JPG. Uygulamalar bu türleri kabul ediyor; elle doğrulanınca geri eklenir.
+const BUILDER = ['png', 'jpg', 'svg', 'psd', 'ai', 'pdf'];
 const BUILDER_WEBP = [...BUILDER, 'webp'];
-const GS_UPLOADER = ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf', 'webp'];
+const GS_UPLOADER = ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf', 'webp'];
+const GS_UPLOADER_JPGSIZ = GS_UPLOADER.filter(e => e !== 'jpg');
 const formatlar = {
   'dtftransferohio.com/premium-dtf-gang-sheets': ['png', 'jpg', 'webp', 'svg', 'pdf', 'tif', 'psd', 'ai', 'eps'], // Cloudlift
   'dtftransferohio.com/uv-dtf-gang-sheets-ohio': ['png', 'jpg', 'webp', 'svg', 'pdf', 'tif', 'psd', 'ai', 'eps'],  // Cloudlift
@@ -24,14 +27,14 @@ const formatlar = {
   'legendtransfers.com/dtf-gang-sheet': GS_UPLOADER,
   'legendtransfers.com/glitter-dtf-transfer-custom-gang-sheet-upload': GS_UPLOADER,
   'legendtransfers.com/glow-in-the-dark-dtf-gang-sheet': GS_UPLOADER,
-  'legendtransfers.com/uv-dtf-gang-sheet-2': GS_UPLOADER,
+  'legendtransfers.com/uv-dtf-gang-sheet-2': GS_UPLOADER_JPGSIZ, // JPG: 257 DPI okuyor, Width Exceeded
   'legendtransfers.com/online-dtf-gang-sheets-builder': BUILDER,
   'legendtransfers.com/online-glitter-gang-sheet-builder': BUILDER,
   'legendtransfers.com/online-glow-dark-gang-sheet': BUILDER,
   'legendtransfers.com/online-uv-gang-sheet-builder': BUILDER,
   'fastdtftransfer.com/custom-dtf-transfer': GS_UPLOADER,
   'fastdtftransfer.com/uv-dtf-gang-sheets': GS_UPLOADER,
-  'fastdtftransfer.com/glitter-dtf-gang-sheets': GS_UPLOADER, // sayfa taramada okunamadı: sitedeki diğer GS uploader'larla aynı
+  'fastdtftransfer.com/glitter-dtf-gang-sheets': GS_UPLOADER_JPGSIZ, // JPG: 257 DPI okuyor, Width Exceeded; // sayfa taramada okunamadı: sitedeki diğer GS uploader'larla aynı
   'fastdtftransfer.com/glow-in-the-dark-dtf-gang-sheets': GS_UPLOADER,
   'fastdtftransfer.com/free-dtf-gang-sheet-builder': BUILDER_WEBP,
   'fastdtftransfer.com/uv-dtf-gang-sheets-1': BUILDER_WEBP,
@@ -43,20 +46,26 @@ const formatlar = {
   'dtftransferarizona.com/uv-dtf-gang-sheet': BUILDER_WEBP,
   'customprintaz.com/dtf-gang-sheet-builder': BUILDER, // sayfa taramada okunamadı: sitedeki diğer builder'la aynı
   'customprintaz.com/uv-dtf-gang-sheet': BUILDER,
-  'eagledtfprint.com/dtf-gang-sheet-upload': ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf'],        // GS uploader, webp yok
-  'eagledtfprint.com/uv-dtf-gang-sheet': ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf'],
-  'eagledtfprint.com/glitter-dtf-gang-sheets': ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf'],
-  'eagledtfprint.com/upload-your-glow-in-the-dark-dtf-gang-sheet': ['png', 'jpg', 'svg', 'psd', 'ai', 'eps', 'pdf'],
-  'eagledtfprint.com/build-dtf-gang-sheet': ['png', 'jpg', 'psd', 'ai', 'eps', 'pdf'],               // builder, svg yok
-  'eagledtfprint.com/uv-gang-sheet-builder': ['png', 'jpg', 'psd', 'ai', 'eps', 'pdf'],
-  'eagledtfprint.com/glitter-dtf-gang-sheet-builder': ['png', 'jpg', 'psd', 'ai', 'eps', 'pdf'],
-  'eagledtfprint.com/glow-dark-dtf-gang-sheet': ['png', 'jpg', 'psd', 'ai', 'eps', 'pdf'],
-  'chilitransfers.com/dtf-gang-sheet-builder': ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf'],           // builder, psd yok
-  'chilitransfers.com/uv-dtf-gang-sheet-builder': ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf'],
+  'eagledtfprint.com/dtf-gang-sheet-upload': ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf'],        // GS uploader, webp yok (psd: BILINEN_SORUN)
+  'eagledtfprint.com/uv-dtf-gang-sheet': ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf'],
+  'eagledtfprint.com/glitter-dtf-gang-sheets': ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf'],
+  'eagledtfprint.com/upload-your-glow-in-the-dark-dtf-gang-sheet': ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf'],
+  'eagledtfprint.com/build-dtf-gang-sheet': ['png', 'jpg', 'psd', 'ai', 'pdf'],               // builder, svg yok (eps: BILINEN_SORUN)
+  'eagledtfprint.com/uv-gang-sheet-builder': ['png', 'jpg', 'psd', 'ai', 'pdf'],
+  'eagledtfprint.com/glitter-dtf-gang-sheet-builder': ['png', 'jpg', 'psd', 'ai', 'pdf'],
+  'eagledtfprint.com/glow-dark-dtf-gang-sheet': ['png', 'jpg', 'psd', 'ai', 'pdf'],
+  'chilitransfers.com/dtf-gang-sheet-builder': ['png', 'jpg', 'svg', 'ai', 'pdf'],           // builder, psd yok (eps: BILINEN_SORUN)
+  'chilitransfers.com/uv-dtf-gang-sheet-builder': ['png', 'jpg', 'svg', 'ai', 'pdf'],
 };
 
 // Uygulamanın kabul ettiğini söylediği ama bilinen bir sorun yüzünden sırada olmayan türler (haftalık kapsam tablosunda ⚠️)
-const BILINEN_SORUN = {}; // şu an yok (builder ai/eps 3 Aralık'ta test kaynaklı çıktı)
+const BILINEN_SORUN = {
+  'Build a Gang Sheet': { eps: "\"We could not convert this artwork for the builder\" (bütün builder'larda; aynı EPS GS uploader ve Ohio Cloudlift'te geçiyor)" },
+  'GS uploader': {
+    psd: '22"×24" PSD 4 dk içinde "Upload Complete" olmuyor (Eagle, FastDTF, Legend; builder\'daki 10"×10" PSD geçiyor)',
+    jpg: 'Sadece FastDTF "Glitter DTF Gang Sheets" ve Legend "UV DTF Gang Sheet": 257 DPI okuyup "Width Exceeded" (dosyada JFIF+EXIF 300 DPI)',
+  },
+}; // 4 Aralık; 3 Aralık'a kadar boştu (builder ai/eps test kaynaklı çıkmıştı)
 
 module.exports = {
   FORMAT_SIRASI,
