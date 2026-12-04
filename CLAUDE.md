@@ -158,6 +158,12 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
   uyarısı. Kaynak Upload Studio'nun sepet scripti (`cart-upload-display.js`, extension fast-dtf-transfer): "upload ürünü" saydığı
   satırda kendi kimliğini (`_ul_upload_id` / "Sheet Identity") arıyor; GS uploader "Uploaded File" yazdığı için bulamıyor.
   Checkout'u engellemiyor (kullanıcı denedi). Çözüm site/uygulama tarafında; test henüz bu uyarıyı kontrol etmiyor.
+- **Sıradan çıkan türler (4 Aralık, kullanıcı isteği: "geçenlerle devam"):** 3–4 Aralık'ta hep takılanlar `saatlik.js` formatlar'dan
+  çıktı, BILINEN_SORUN'da (⚠️): builder'larda EPS ("We could not convert this artwork"; aynı EPS GS uploader/Ohio Cloudlift'te geçiyor),
+  GS uploader'larda 22"×24" PSD (4 dk'da "Upload Complete" yok; builder'daki küçük PSD geçiyor), FastDTF "Glitter DTF Gang Sheets" ve
+  Legend "UV DTF Gang Sheet"te JPG (257 DPI okuyup "Width Exceeded"; dosyada JFIF+EXIF 300 DPI; diğer ürünlerde JPG geçiyor).
+  Açık uyarıları `uyari.js` siradanCikanlar ile sessizce kapanır. Kullanıcı test dosyalarıyla elle deneyecek; çalışırsa test
+  düzeltilip türler geri eklenir. Aynı gün AI tüm upload uygulamalarında (13 ürün) checkout'a kadar geçti.
 - Make'te saatlik senaryo kalıcı (10203711; yukarıda). Make planı sınırı (ayda ~730 başlatma) ve upload
   uygulamalarının yükleme/depolama sınırları (saatte ~9 yükleme ≈ günde ~216, 24'ü builder kaydı) kullanıcıda.
 - Genel test sırasında saatlik turlar sıraya girer (concurrency group), araya düşenler atlanır; sorun değil.

@@ -75,4 +75,14 @@ function alertState(sites, prev, startedAt) {
   return { now, newFailures, recovered, ongoing };
 }
 
-module.exports = { severity, alertState, SLOW_MS, ENGEL_SAAT };
+// Sıradan çıkarılan türlerin (saatlik.js formatlar'da artık yok) açık uyarıları: sessizce kapanır (4 Aralık). Yoksa ACİL olanlar
+// her saat o türle ayrıca denenmeye devam eder; sırada olmadıkları için "Düzeldi" de hiç gelmez.
+function siradanCikanlar(prev = {}, formatlar = {}) {
+  return Object.keys(prev).filter(k => {
+    const m = k.match(/^(?:www\.)?([^#]+)#(\w+)$/);
+    const kabul = m && formatlar[m[1]];
+    return !!kabul && !kabul.includes(m[2]);
+  });
+}
+
+module.exports = { severity, alertState, siradanCikanlar, SLOW_MS, ENGEL_SAAT };

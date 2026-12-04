@@ -433,6 +433,8 @@ async function testSite(browser, site, isFirstSite, prev) {
   // Test dosyası düzeltilince o türün eski sonuçları bir kez sıfırlanır (kapsam.js TEST_DOSYASI_DUZELTME): "doğrulanmış sorun"
   // olarak sırada atlanmasınlar, yeniden denensinler; o türün açık uyarıları sessizce kapanır (her biri için "Düzeldi" maili gitmesin).
   if (HOURLY && !PLAN) for (const k of require('./kapsam').duzeltmeleriUygula(kapsam, prev)) delete prev[k];
+  // Sıradan çıkarılan türlerin açık uyarıları sessizce kapanır (uyari.js siradanCikanlar; ör. 4 Aralık builder EPS, GS uploader PSD)
+  if (HOURLY && !PLAN) for (const k of require('./uyari').siradanCikanlar(prev, SAATLIK.formatlar)) delete prev[k];
   // Test aşaması (kullanıcı isteği, 24 Kasım): her saatlik tur başlarken kayda yazılır. Tur süre sınırına takılıp kesilirse
   // (node bitmeden iş iptal) kayıt "başladı" olarak kalır; workflow'un cache kaydet adımı (always) bunu saklar → raporda "yarıda kesildi".
   const gercekTurBasta = HOURLY && !PLAN && !FAIL_DEMO && !ONLY && !arg('sites');

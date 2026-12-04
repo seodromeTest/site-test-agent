@@ -154,17 +154,19 @@ async function deneme(ad, fn) {
       const key = new URL(u).hostname.replace(/^www\./, '') + '/' + new URL(u).pathname.split('/products/')[1];
       for (const e of SAATLIK.formatlar[key]) (k[key] ||= {})[e] = { ok: true, t: sonra };
     }
-    k['eagledtfprint.com/dtf-gang-sheet-upload'].psd = { ok: false, t: sonra, adim: 'Upload', hata: 'Upload Complete görünmedi' };
+    k['eagledtfprint.com/dtf-gang-sheet-upload'].eps = { ok: false, t: sonra, adim: 'Upload', hata: 'Upload Complete görünmedi' };
     assert.ok(K.tamamlandi(k));
     // Tur başlamadan önceki denemeler sayılmaz
     const eski = JSON.parse(JSON.stringify(k)); eski['chilitransfers.com/dtf-gang-sheet-builder'].png.t = '2026-11-23T13:00:00Z';
     assert.ok(!K.tamamlandi(eski));
     const h = K.hatalilar(k);
-    assert.ok(h.some(r => r.site === 'eagledtfprint.com' && r.tur === 'psd' && r.durum === 'Takıldı'));
-    assert.ok(h.every(r => r.durum !== 'Takıldı' || r.tur === 'psd'));
-    assert.ok(!h.some(r => /Bilinen/.test(r.durum)));                // bilinen sorun şu an yok
+    assert.ok(h.some(r => r.site === 'eagledtfprint.com' && r.tur === 'eps' && r.durum === 'Takıldı'));
+    assert.ok(h.every(r => r.durum !== 'Takıldı' || r.tur === 'eps'));
+    // Bilinen sorunlar (4 Aralık: builder EPS, GS uploader PSD, iki üründe JPG) Excel'de ayrıca listelenir
+    const bilinen = h.filter(r => /Bilinen/.test(r.durum));
+    assert.ok(bilinen.some(r => r.tur === 'eps') && bilinen.some(r => r.tur === 'psd') && bilinen.filter(r => r.tur === 'jpg').length === 2);
     const m = await K.caprazRapor(k, sonra);
-    assert.match(m.subject, /tamamlandı – 1 hatalı kombinasyon$/);
+    assert.match(m.subject, new RegExp(`tamamlandı – 1 hatalı kombinasyon \\(\\+${bilinen.length} bilinen sorun\\)$`));
     assert.ok(m.sendEmail && m.excel && /\.xlsx$/.test(m.excelName));
   });
   await deneme('Tur raporu: tamamlanan, yarıda kesilen, site atlanan, hiç başlamayan turlar ve tekrar denemeler (24 Kasım)', async () => {
@@ -251,6 +253,23 @@ async function deneme(ad, fn) {
     const K = require('./kapsam');
     const k = { 'x.com/p': { ai: { ok: false, hataSayisi: 2 }, png: { ok: true } } };
     assert.deepEqual(K.duzeltmeleriUygula(k, {}), ['x.com/p#ai']);
+  });
+  await deneme('Sıradan çıkan türler (4 Aralık): builder EPS, GS uploader PSD, iki üründe JPG; açık uyarıları sessizce kapanır', () => {
+    const F = SAATLIK.formatlar;
+    assert.ok(!F['dtfnash.com/gang-sheet-builder-1'].includes('eps') && F['dtfnash.com/gang-sheet-builder-1'].includes('ai'));
+    assert.ok(!F['eagledtfprint.com/dtf-gang-sheet-upload'].includes('psd') && F['eagledtfprint.com/dtf-gang-sheet-upload'].includes('eps'));
+    assert.ok(!F['fastdtftransfer.com/glitter-dtf-gang-sheets'].includes('jpg') && F['fastdtftransfer.com/custom-dtf-transfer'].includes('jpg'));
+    assert.ok(!F['legendtransfers.com/uv-dtf-gang-sheet-2'].includes('jpg'));
+    assert.ok(F['dtftransferohio.com/premium-dtf-gang-sheets'].includes('eps') && F['dtftransferohio.com/premium-dtf-gang-sheets'].includes('psd')); // Cloudlift geçiyor
+    const K = require('./kapsam');
+    const key = 'legendtransfers.com/uv-dtf-gang-sheet-2';
+    assert.equal(K.hucre({ [key]: { jpg: { ok: false } } }, key, 'jpg', 'GS uploader').durum, 'bilinen');
+    assert.equal(K.hucre({}, 'dtfnash.com/gang-sheet-builder-1', 'eps', 'Build a Gang Sheet').durum, 'bilinen');
+    const { siradanCikanlar } = require('./uyari');
+    const prev = { 'www.legendtransfers.com/uv-dtf-gang-sheet-2#jpg': { level: 'acil' }, 'fastdtftransfer.com/glitter-dtf-gang-sheets#jpg': { level: 'acil' },
+      'dtfnash.com/gang-sheet-builder-1#eps': { level: 'uyari' }, 'dtfnash.com/gang-sheet-builder-1#ai': { level: 'uyari' },
+      'fastdtftransfer.com/custom-dtf-transfer#jpg': { level: 'acil' }, 'alphadtfprint.com/core': { level: 'acil' }, 'x.com/yavas': { level: 'uyari' } };
+    assert.deepEqual(siradanCikanlar(prev, F).sort(), ['dtfnash.com/gang-sheet-builder-1#eps', 'fastdtftransfer.com/glitter-dtf-gang-sheets#jpg', 'www.legendtransfers.com/uv-dtf-gang-sheet-2#jpg']);
   });
   const flow = (steps, extra = {}) => ({ ok: !steps.some(s => !s.ok), steps, title: 'X', id: 'x', ...extra });
   const ok = n => ({ name: n, ok: true }), bad = (n, error = 'hata') => ({ name: n, ok: false, error });
