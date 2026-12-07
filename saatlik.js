@@ -60,7 +60,7 @@ const formatlar = {
 
 // Uygulamanın kabul ettiğini söylediği ama bilinen bir sorun yüzünden sırada olmayan türler (haftalık kapsam tablosunda ⚠️)
 const BILINEN_SORUN = {
-  'Build a Gang Sheet': { eps: "\"We could not convert this artwork for the builder\" (bütün builder'larda; aynı EPS GS uploader ve Ohio Cloudlift'te geçiyor)" },
+  'Build a Gang Sheet': { eps: "\"We could not convert this artwork for the builder\" (bütün builder'larda; aynı EPS GS uploader ve Ohio Upload Studio'da geçiyor)" },
   'GS uploader': {
     psd: '22"×24" PSD 4 dk içinde "Upload Complete" olmuyor (Eagle, FastDTF, Legend; builder\'daki 10"×10" PSD geçiyor)',
     jpg: 'Sadece FastDTF "Glitter DTF Gang Sheets" ve Legend "UV DTF Gang Sheet": 257 DPI okuyup "Width Exceeded" (dosyada JFIF+EXIF 300 DPI)',

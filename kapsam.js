@@ -264,19 +264,23 @@ const TEST_DOSYASI_DUZELTME = [
   // kullanıcı kararıyla GS Studio'da link sorun sayılmıyor (run.js linkOptional). 3–6 Aralık'ta açılan uyarılar "Düzeldi" maili atmasın.
   { id: '2026-12-07-gsstudio-link', adim: 'Baskı dosyası erişilebilir',
     neden: 'GS Studio güncellemesi: sepetteki baskı dosyası linki (_Print Ready) sipariş verilmeden "Order not found" (404) veriyor; yükleme ve sepet sorunsuz' },
+  // urunler: bu ürünlerin bütün kayıtları ve uyarıları (site değişti, test güncellendi)
+  { id: '2026-12-07-ohio-upload-studio', urunler: ['dtftransferohio.com/premium-dtf-gang-sheets', 'dtftransferohio.com/uv-dtf-gang-sheets-ohio'],
+    neden: 'Ohio 6 Aralık\'ta bu iki üründe Cloudlift yerine Upload Studio\'ya geçti; test eski alanı arıyordu (6–7 Aralık her tür "Upload" takıldı). Test güncellendi, 9 türün hepsi canlıda geçti' },
 ];
 function duzeltmeleriUygula(kapsam, uyarilar = {}) {
   const kapat = [];
   for (const d of TEST_DOSYASI_DUZELTME) {
     if ((kapsam._duzeltmeler ||= []).includes(d.id)) continue;
+    const urunMu = k => (d.urunler || []).includes(k.replace(/^www\./, '').split('#')[0]);
     for (const [key, m] of Object.entries(kapsam)) {
       if (key.startsWith('_')) continue;
       for (const e of Object.keys(m)) {
-        if ((d.turler && d.turler.includes(e)) || (d.adim && m[e]?.adim === d.adim)) { delete m[e]; kapat.push(`${key}#${e}`); }
+        if ((d.turler && d.turler.includes(e)) || (d.adim && m[e]?.adim === d.adim) || urunMu(key)) { delete m[e]; kapat.push(`${key}#${e}`); }
       }
     }
-    // Kapsamda kaydı olmasa da o türlerdeki bütün açık uyarılar
-    if (d.turler) for (const k of Object.keys(uyarilar)) if (d.turler.some(e => k.endsWith('#' + e)) && !kapat.includes(k)) kapat.push(k);
+    // Kapsamda kaydı olmasa da o türlerdeki / ürünlerdeki bütün açık uyarılar
+    for (const k of Object.keys(uyarilar)) if (((d.turler || []).some(e => k.endsWith('#' + e)) || urunMu(k)) && !kapat.includes(k)) kapat.push(k);
     kapsam._duzeltmeler.push(d.id);
   }
   return kapat;
