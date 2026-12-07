@@ -98,6 +98,11 @@ const gsStudio = ({ input = 'input.i2s-hidden, #gs-i2s-file-input, input[type=fi
   appName: 'GS Studio',
   fixture: 'genel',
   fileProp: '_Print Ready',
+  // GS Studio (Aralık 2026 güncellemesi): _Print Ready artık siparişten sonra açılan indirme sayfası; sipariş yokken
+  // "Order not found" (404) döner. Sipariş vermeden kontrol edilebilen link tasarım sayfası (_Sheet Identity).
+  checkProp: '_Sheet Identity',
+  // Kullanıcı kararı (7 Aralık): GS Studio'da dosya yüklendi ve ürün sepete düştüyse yeterli; link kontrolü sadece bilgi
+  linkOptional: true,
   accepts: /\.(png|jpe?g|webp|svg)$/i,
   matrixFiles: /^(tasarim|builder)_/, // tek tek tasarım: müşteri ve builder dosyaları
   async read(page) {

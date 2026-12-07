@@ -223,11 +223,18 @@ async function runFlow(browser, site, flow, demoBreak) {
     });
     await step('Baskı dosyası erişilebilir', async () => {
       // Değer bazen linkin kendisi, bazen linki içeren bir metin: ilk linki al
-      const fileUrl = String(item.properties[fileKey]).match(/https?:\/\/[^\s"'<>,]+/)?.[0];
-      if (!fileUrl) throw new Error(`Sepetteki dosya bilgisinde link yok (${fileKey})`);
-      const res = await fetch(fileUrl, { redirect: 'follow', signal: AbortSignal.timeout(30000) });
-      res.body?.cancel().catch(() => {});
-      if (res.status >= 400) throw new Error(`Dosya linki HTTP ${res.status}`);
+      // Bazı uygulamalarda (GS Studio) baskı dosyası linki siparişten sonra açılıyor: sipariş vermeden açılabilen link kontrol edilir
+      const key = flow.checkProp && item.properties?.[flow.checkProp] ? flow.checkProp : fileKey;
+      const fileUrl = String(item.properties[key]).match(/https?:\/\/[^\s"'<>,]+/)?.[0];
+      let sorun = !fileUrl ? `Sepetteki dosya bilgisinde link yok (${key})` : null;
+      if (fileUrl) {
+        const res = await fetch(fileUrl, { redirect: 'follow', signal: AbortSignal.timeout(30000) }).catch(e => ({ status: 'hata', err: e.message }));
+        res.body?.cancel?.().catch(() => {});
+        if (res.status === 'hata' || res.status >= 400) sorun = `Dosya linki ${res.status === 'hata' ? 'açılamadı' : 'HTTP ' + res.status}`;
+      }
+      // Linkin zorunlu olmadığı uygulamalarda (GS Studio) sorun sayılmaz: yükleme + sepet yeterli, not düşülür
+      if (sorun && flow.linkOptional) { result.notes.push(`Sepetteki link kontrol edilemedi (${sorun}); dosya yüklendi ve ürün sepete düştü, sorun sayılmadı`); return; }
+      if (sorun) throw new Error(sorun);
     });
     await step('Sepet sayfası', async () => {
       // Bazı uygulamalar (ör. builder) sepete ekledikten sonra kendisi /cart'a yönlendiriyor: çakışmasın

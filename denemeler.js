@@ -93,6 +93,25 @@ async function deneme(ad, fn) {
   const { severity, alertState } = require('./uyari');
   const SAATLIK = require('./saatlik');
   const fs = require('fs');
+  // GS Studio güncellemesi (7 Aralık): _Print Ready siparişsiz "Order not found" (404) → 45 yanlış alarm. Tasarım sayfası kontrol edilir.
+  await deneme('GS Studio: sepette _Print Ready değil _Sheet Identity linki kontrol edilir', () => {
+    const { gsStudio } = require('./apps');
+    assert.equal(gsStudio().checkProp, '_Sheet Identity');
+    assert.equal(gsStudio().fileProp, '_Print Ready');
+    assert.equal(gsStudio().linkOptional, true, 'GS Studio: link olmaması sorun sayılmaz (kullanıcı kararı)');
+  });
+  await deneme('GS Studio link uyarıları bir kez sessizce kapanır, başka adımdaki ve başka türdeki kayıtlar kalır (7 Aralık)', () => {
+    const { duzeltmeleriUygula } = require('./kapsam');
+    const kapsam = { _duzeltmeler: ['2026-12-03-jpg-svg', '2026-12-03-ai-eps-mime'],
+      'alphadtfprint.com/dtf-transfers-by-size': { png: { ok: false, adim: 'Baskı dosyası erişilebilir' }, webp: { ok: true } },
+      'dtfnash.com/custom-dtf-transfers': { png: { ok: false, adim: 'Add to cart butonu' } } };
+    const uyarilar = { 'alphadtfprint.com/dtf-transfers-by-size#png': { level: 'acil' }, 'dtfnash.com/custom-dtf-transfers#png': { level: 'acil' } };
+    const kapat = duzeltmeleriUygula(kapsam, uyarilar);
+    assert.ok(kapat.includes('alphadtfprint.com/dtf-transfers-by-size#png'));
+    assert.ok(!kapat.includes('dtfnash.com/custom-dtf-transfers#png'), 'başka adımdaki gerçek sorun kapanmamalı');
+    assert.ok(kapsam['alphadtfprint.com/dtf-transfers-by-size'].webp && kapsam['dtfnash.com/custom-dtf-transfers'].png);
+    assert.equal(duzeltmeleriUygula(kapsam, uyarilar).length, 0, 'ikinci kez uygulanmaz');
+  });
   await deneme('saatlik.js: her ürün kendi sitesinde testi olan bir akış (pageCheck değil); gangsheet.com testten çıkarıldı', () => {
     const sites = fs.readdirSync(`${__dirname}/sites`).map(f => require(`./sites/${f}`));
     for (const u of SAATLIK.upload) {

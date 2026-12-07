@@ -260,6 +260,10 @@ const TEST_DOSYASI_DUZELTME = [
     neden: 'JPG: DPI sadece JFIF\'teydi, GS uploader 257 DPI okuyup "Width Exceeded" dedi (gerçek JPG FastDTF\'te sorunsuz); SVG: içindeki yazı yüzünden builder reddetti' },
   { id: '2026-12-03-ai-eps-mime', turler: ['ai', 'eps', 'psd'],
     neden: 'Test AI/EPS dosyasını yanlış MIME ile veriyordu (application/illustrator, image/x-eps; Chrome application/postscript); GS uploader PSD/AI/EPS dönüşümü 2 dk\'yı aşıyordu (artık 4 dk). Kullanıcı elle denedi: hepsi çalışıyor' },
+  // adim: o adımda takılmış bütün kayıtlar (tür fark etmez). GS Studio güncellemesi: _Print Ready siparişsiz "Order not found" (404);
+  // kullanıcı kararıyla GS Studio'da link sorun sayılmıyor (run.js linkOptional). 3–6 Aralık'ta açılan uyarılar "Düzeldi" maili atmasın.
+  { id: '2026-12-07-gsstudio-link', adim: 'Baskı dosyası erişilebilir',
+    neden: 'GS Studio güncellemesi: sepetteki baskı dosyası linki (_Print Ready) sipariş verilmeden "Order not found" (404) veriyor; yükleme ve sepet sorunsuz' },
 ];
 function duzeltmeleriUygula(kapsam, uyarilar = {}) {
   const kapat = [];
@@ -267,10 +271,12 @@ function duzeltmeleriUygula(kapsam, uyarilar = {}) {
     if ((kapsam._duzeltmeler ||= []).includes(d.id)) continue;
     for (const [key, m] of Object.entries(kapsam)) {
       if (key.startsWith('_')) continue;
-      for (const e of d.turler) if (m[e]) { delete m[e]; kapat.push(`${key}#${e}`); }
+      for (const e of Object.keys(m)) {
+        if ((d.turler && d.turler.includes(e)) || (d.adim && m[e]?.adim === d.adim)) { delete m[e]; kapat.push(`${key}#${e}`); }
+      }
     }
     // Kapsamda kaydı olmasa da o türlerdeki bütün açık uyarılar
-    for (const k of Object.keys(uyarilar)) if (d.turler.some(e => k.endsWith('#' + e)) && !kapat.includes(k)) kapat.push(k);
+    if (d.turler) for (const k of Object.keys(uyarilar)) if (d.turler.some(e => k.endsWith('#' + e)) && !kapat.includes(k)) kapat.push(k);
     kapsam._duzeltmeler.push(d.id);
   }
   return kapat;

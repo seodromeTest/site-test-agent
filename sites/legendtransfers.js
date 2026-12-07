@@ -22,7 +22,7 @@ module.exports = {
     p('dtf-gang-sheet', "Custom DTF Gang Sheet", gsUploader()),
     p('basic-uv-dtf-transfers-by-piece-uv-dtf-sticker', "Basic UV DTF Transfers by Piece - UV DTF Sticker", gsStudioBasic()),
     p('online-dtf-gang-sheets-builder', "Custom Gang Sheet Builder", builder()),
-    p('dtf-transfers-by-piece', "Custom Glow in the Dark DTF Transfers by Piece", gsStudio()),
+    p('dtf-transfers-by-piece', "DTF Transfers by Piece - By Size", gsStudio()), // 7 Aralık: ürün adı değişti
     p('glow-in-the-dark-dtf-gang-sheet', "Glow in the Dark Custom DTF Gang Sheet", gsUploader()),
     p('online-uv-gang-sheet-builder', "UV DTF Sticker - UV GANG SHEET BUILDER", builder()),
     p('dtf-transfers-by-piece-kopya', "UV DTF Transfers by Piece - UV DTF Sticker", gsStudio()),

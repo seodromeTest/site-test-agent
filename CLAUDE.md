@@ -101,7 +101,7 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
   değişir). Mağazaya göre farklılıklar (hepsi `apps.js` builder'da): başlangıç ekranı olmadan doğrudan düzenleyici
   (Ohio, Custom Print AZ) → görsel "Auto Build" paneline düşer, Apply; Ohio'da ardından "Preview" → Continue;
   PressCheck kalite penceresi (DTF Nash, Eagle, Ohio) → "Add to Builder"; hak onayı metni farklı (Ohio: "By checking this box…").
-- Ohio ve Arizona hazır sheet ürünleri **Cloudlift upload** (filepond, `_cl-upload[]`; sepette değeri link olan özellik
+- (7 Aralık'tan beri Ohio Upload Studio, sadece Arizona Cloudlift) Ohio ve Arizona hazır sheet ürünleri **Cloudlift upload** (filepond, `_cl-upload[]`; sepette değeri link olan özellik
   aranır, `fileProp: '*'`). Ohio'da yükleme alanı sepet formunun dışında; çerez penceresi otomatik reddedilir (`lib.js`).
 - DTF Print House'ta normal ürün otomatik bulunamıyordu (hepsi giyim/gang sheet): `core.products` sabit (tote, tişört).
   Saatlik testte uygun ürün yoksa Add to cart sessizce atlanmaz (Uyarı).
@@ -167,6 +167,15 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
 - Make'te saatlik senaryo kalıcı (10203711; yukarıda). Make planı sınırı (ayda ~730 başlatma) ve upload
   uygulamalarının yükleme/depolama sınırları (saatte ~9 yükleme ≈ günde ~216, 24'ü builder kaydı) kullanıcıda.
 - Genel test sırasında saatlik turlar sıraya girer (concurrency group), araya düşenler atlanır; sorun değil.
+
+## 7 Aralık değişiklikleri (haftalık testte 45 yanlış alarm)
+- GS Studio güncellemesi: sepetteki `_Print Ready` linki artık siparişten sonra açılan indirme sayfası; sipariş yokken "Order not found"
+  (404). **Kullanıcı kararı:** GS Studio'da dosya yüklendi ve ürün sepete düştüyse yeterli, link olmaması sorun değil
+  (`apps.js` gsStudio `linkOptional`, `checkProp: '_Sheet Identity'`; link açılmazsa sadece not). 3–6 Aralık'ta saatlik testten bu
+  yüzden ~45 uyarı maili gitti; açık uyarılar `kapsam.js` TEST_DOSYASI_DUZELTME (adım bazlı kayıt) ile bir kez sessizce kapanır.
+- Ohio "DTF Gang Sheets" ve "UV DTF Gang Sheets": Cloudlift kaldırıldı, Upload Studio'ya geçildi (site dosyası güncellendi).
+  Cloudlift artık sadece Arizona'da.
+- Legend `dtf-transfers-by-piece` ürününün adı "DTF Transfers by Piece - By Size" oldu.
 
 ## Yanlış alarmları azaltma (16 Kasım, yapıldı)
 - "Sorun" sadece gerçek hatalı cevap (404/410, 5xx, bağlantı yok, boş koleksiyon, reddedilen sepet isteği). Hız sınırı (429)

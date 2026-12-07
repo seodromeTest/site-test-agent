@@ -35,7 +35,9 @@ function uploadText(f, s) {
     case 'Save & Add to Cart': return ['Save & Add to Cart butonu', s.ok ? 'Kaydedildi, sepete gönderildi' : null];
     case 'Sepete ekle': return ['Add to cart butonu', s.ok ? 'Tıklandı, sepete gönderildi' : null];
     case 'Sepet doğrulama': return ['Ürün yüklenen dosyayla birlikte sepete düştü mü', s.ok ? `Sepette${f.cart ? `: ${[f.cart.variant, '$' + f.cart.price].filter(Boolean).join(' · ')}` : ''}` : null];
-    case 'Baskı dosyası erişilebilir': return ['Sepetteki baskı dosyası linki açılıyor mu', s.ok ? 'Açılıyor' : null];
+    case 'Baskı dosyası erişilebilir': return f.app === 'GS Studio'
+      ? ['Sepetteki tasarım sayfası açılıyor mu (GS Studio baskı dosyası linki sipariş verilince açılır)', s.ok ? 'Açılıyor' : null]
+      : ['Sepetteki baskı dosyası linki açılıyor mu', s.ok ? 'Açılıyor' : null];
     case 'Sepet sayfası': return ['Sepet sayfasında ürün görünüyor mu', s.ok ? 'Görünüyor' : null];
     case 'Checkout': return ['Checkout: ödeme sayfası açılıyor, sipariş özeti görünüyor mu', s.ok ? (f.checkout || 'Ödeme sayfası açıldı') + ' (sipariş verilmedi)' : null];
     case 'Ürün sayfası': return ['Ürün başlığı ve sayfa içeriği görünüyor mu', s.ok ? 'Görünüyor' : null];
