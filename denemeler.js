@@ -279,7 +279,7 @@ async function deneme(ad, fn) {
     assert.ok(!F['eagledtfprint.com/dtf-gang-sheet-upload'].includes('psd') && F['eagledtfprint.com/dtf-gang-sheet-upload'].includes('eps'));
     assert.ok(!F['fastdtftransfer.com/glitter-dtf-gang-sheets'].includes('jpg') && F['fastdtftransfer.com/custom-dtf-transfer'].includes('jpg'));
     assert.ok(!F['legendtransfers.com/uv-dtf-gang-sheet-2'].includes('jpg'));
-    assert.ok(F['dtftransferohio.com/premium-dtf-gang-sheets'].includes('eps') && F['dtftransferohio.com/premium-dtf-gang-sheets'].includes('psd')); // Cloudlift geçiyor
+    assert.ok(F['dtftransferohio.com/premium-dtf-gang-sheets'].includes('eps') && F['dtftransferohio.com/premium-dtf-gang-sheets'].includes('psd')); // Ohio Upload Studio geçiyor
     const K = require('./kapsam');
     const key = 'legendtransfers.com/uv-dtf-gang-sheet-2';
     assert.equal(K.hucre({ [key]: { jpg: { ok: false } } }, key, 'jpg', 'GS uploader').durum, 'bilinen');
@@ -289,6 +289,17 @@ async function deneme(ad, fn) {
       'dtfnash.com/gang-sheet-builder-1#eps': { level: 'uyari' }, 'dtfnash.com/gang-sheet-builder-1#ai': { level: 'uyari' },
       'fastdtftransfer.com/custom-dtf-transfer#jpg': { level: 'acil' }, 'alphadtfprint.com/core': { level: 'acil' }, 'x.com/yavas': { level: 'uyari' } };
     assert.deepEqual(siradanCikanlar(prev, F).sort(), ['dtfnash.com/gang-sheet-builder-1#eps', 'fastdtftransfer.com/glitter-dtf-gang-sheets#jpg', 'www.legendtransfers.com/uv-dtf-gang-sheet-2#jpg']);
+  });
+  await deneme('Ohio Gang Sheets 6 Aralık\'tan beri Upload Studio; eski kayıtları ve uyarıları bir kez silinir (7 Aralık)', () => {
+    const ohio = require('./sites/dtftransferohio');
+    for (const id of ['premium-dtf-gang-sheets', 'uv-dtf-gang-sheets-ohio']) assert.equal(ohio.flows.find(f => f.id === id).appName, 'Upload Studio');
+    const K = require('./kapsam');
+    const k = { _duzeltmeler: K.TEST_DOSYASI_DUZELTME.map(d => d.id).filter(id => id !== '2026-12-07-ohio-upload-studio'),
+      'dtftransferohio.com/premium-dtf-gang-sheets': { webp: { ok: false, hataSayisi: 1 }, tif: { ok: true } },
+      'dtftransferohio.com/gang-sheet-builder-dtf-build': { pdf: { ok: true } } };
+    const kapat = K.duzeltmeleriUygula(k, { 'www.dtftransferohio.com/uv-dtf-gang-sheets-ohio#webp': { level: 'uyari' }, 'dtftransferohio.com/gang-sheet-builder-dtf-build#pdf': { level: 'uyari' } });
+    assert.deepEqual(kapat.sort(), ['dtftransferohio.com/premium-dtf-gang-sheets#tif', 'dtftransferohio.com/premium-dtf-gang-sheets#webp', 'www.dtftransferohio.com/uv-dtf-gang-sheets-ohio#webp']);
+    assert.ok(k['dtftransferohio.com/gang-sheet-builder-dtf-build'].pdf);   // builder ürününe dokunulmaz
   });
   const flow = (steps, extra = {}) => ({ ok: !steps.some(s => !s.ok), steps, title: 'X', id: 'x', ...extra });
   const ok = n => ({ name: n, ok: true }), bad = (n, error = 'hata') => ({ name: n, ok: false, error });

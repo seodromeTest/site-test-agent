@@ -164,6 +164,11 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
   Legend "UV DTF Gang Sheet"te JPG (257 DPI okuyup "Width Exceeded"; dosyada JFIF+EXIF 300 DPI; diğer ürünlerde JPG geçiyor).
   Açık uyarıları `uyari.js` siradanCikanlar ile sessizce kapanır. Kullanıcı test dosyalarıyla elle deneyecek; çalışırsa test
   düzeltilip türler geri eklenir. Aynı gün AI tüm upload uygulamalarında (13 ürün) checkout'a kadar geçti.
+- **GERÇEK BULGU – GS uploader JPG DPI (7 Aralık):** gang-sheet-app (`gang-upload.min.js`) JPG'nin JFIF başlığını 2 bayt kaymış okuyor:
+  birim yerine sürüm major'ını, yoğunluk yerine (sürüm minor << 8 | birim) alıyor. JFIF 1.01 + inç → hep **257 DPI** (22" 300 DPI sheet
+  25,7" → "Width Exceeded", Add to cart çalışmaz; 4–7 Aralık'ta Eagle/Legend/FastDTF GS uploader JPG takılmaları bu). JFIF 1.02 (Photoshop)
+  → **513 DPI** → ölçü yarıya iner (fiyat yanlış olabilir). JFIF'siz JPG → 300 varsayılır. Kullanıcıya bildirildi; JPG'nin GS uploader
+  sırasında kalıp kalmayacağı kullanıcıda.
 - Make'te saatlik senaryo kalıcı (10203711; yukarıda). Make planı sınırı (ayda ~730 başlatma) ve upload
   uygulamalarının yükleme/depolama sınırları (saatte ~9 yükleme ≈ günde ~216, 24'ü builder kaydı) kullanıcıda.
 - Genel test sırasında saatlik turlar sıraya girer (concurrency group), araya düşenler atlanır; sorun değil.
@@ -174,6 +179,8 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
   (`apps.js` gsStudio `linkOptional`, `checkProp: '_Sheet Identity'`; link açılmazsa sadece not). 3–6 Aralık'ta saatlik testten bu
   yüzden ~45 uyarı maili gitti; açık uyarılar `kapsam.js` TEST_DOSYASI_DUZELTME (adım bazlı kayıt) ile bir kez sessizce kapanır.
 - Ohio "DTF Gang Sheets" ve "UV DTF Gang Sheets": Cloudlift kaldırıldı, Upload Studio'ya geçildi (site dosyası güncellendi).
+  Site 6 Aralık 06:00'dan beri değişikti; o arada her tür "Upload"da takıldı. 7 Aralık canlı deneme: 9 türün hepsi checkout'a kadar
+  geçti. Eski kayıtları ve açık uyarıları `kapsam.js` TEST_DOSYASI_DUZELTME `urunler` ile bir kez sessizce silinir (Düzeldi maili gitmez).
   Cloudlift artık sadece Arizona'da.
 - Legend `dtf-transfers-by-piece` ürününün adı "DTF Transfers by Piece - By Size" oldu.
 
