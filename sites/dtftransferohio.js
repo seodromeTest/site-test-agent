@@ -15,8 +15,9 @@ module.exports = {
     p('dtf-transfers-by-size', "DTF Transfers By Size", gsStudio()),
     p('gang-sheet-builder-dtf-build', "Build Your DTF Gang Sheet", builder()),
     p('uv-dtf-transfers-by-size', "UV DTF Transfers By Size", gsStudio()),
-    p('premium-dtf-gang-sheets', "DTF Gang Sheets", cloudlift()),
-    p('uv-dtf-gang-sheets-ohio', "UV DTF Gang Sheets", cloudlift()),
+    // 7 Aralık: Ohio bu iki üründe Cloudlift'i kaldırıp Upload Studio'ya geçti
+    p('premium-dtf-gang-sheets', "DTF Gang Sheets", uploadStudio()),
+    p('uv-dtf-gang-sheets-ohio', "UV DTF Gang Sheets", uploadStudio()),
     p('uv-dtf-gang-sheet-builder', "Build Your UV DTF Gang Sheet", builder()),
   ],
 };

@@ -16,8 +16,8 @@ const BUILDER_WEBP = [...BUILDER, 'webp'];
 const GS_UPLOADER = ['png', 'jpg', 'svg', 'ai', 'eps', 'pdf', 'webp'];
 const GS_UPLOADER_JPGSIZ = GS_UPLOADER.filter(e => e !== 'jpg');
 const formatlar = {
-  'dtftransferohio.com/premium-dtf-gang-sheets': ['png', 'jpg', 'webp', 'svg', 'pdf', 'tif', 'psd', 'ai', 'eps'], // Cloudlift
-  'dtftransferohio.com/uv-dtf-gang-sheets-ohio': ['png', 'jpg', 'webp', 'svg', 'pdf', 'tif', 'psd', 'ai', 'eps'],  // Cloudlift
+  'dtftransferohio.com/premium-dtf-gang-sheets': ['png', 'jpg', 'webp', 'svg', 'pdf', 'tif', 'psd', 'ai', 'eps'], // Upload Studio (7 Aralık'a kadar Cloudlift)
+  'dtftransferohio.com/uv-dtf-gang-sheets-ohio': ['png', 'jpg', 'webp', 'svg', 'pdf', 'tif', 'psd', 'ai', 'eps'],  // Upload Studio (7 Aralık'a kadar Cloudlift)
   'dtftransferohio.com/gang-sheet-builder-dtf-build': BUILDER,
   'dtftransferohio.com/uv-dtf-gang-sheet-builder': BUILDER,
   'dtfprintdepot.com/gang-sheet-builder-1': BUILDER,
