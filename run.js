@@ -215,6 +215,12 @@ async function runFlow(browser, site, flow, demoBreak) {
       if (!item) throw new Error(`Ürün sepete düşmedi (${flow.expectProduct})`);
       // fileProp '*': özellik adı mağazaya göre değişiyor, değerinde dosya linki olan özellik aranır (Cloudlift)
       fileKey = flow.fileProp === '*' ? Object.keys(item.properties || {}).find(k => /https?:\/\//.test(String(item.properties[k]))) : flow.fileProp;
+      // Linkin zorunlu olmadığı uygulamalarda (GS Studio) alan adı sürüme göre değişiyor: _Print Ready yoksa değeri link olan
+      // herhangi bir tasarım alanı yeterli (ör. 28 Aralık Alpha, gangsheeteditor.com: _Design Identity / _Download PNG)
+      if (flow.linkOptional && !item.properties?.[fileKey]) {
+        const alt = Object.keys(item.properties || {}).find(k => /https?:\/\//.test(String(item.properties[k])));
+        if (alt) fileKey = alt;
+      }
       if (!fileKey || !item.properties?.[fileKey]) throw new Error(`Sepette yüklenen dosya bilgisi yok (${flow.fileProp === '*' ? 'dosya linki olan özellik' : flow.fileProp})`);
       // Birden fazla baskı alanına yüklendiyse hepsi sepette olmalı
       const missing = (flow.extraProps || []).filter(k => !item.properties?.[k]);
