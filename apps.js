@@ -189,7 +189,10 @@ const builder = () => ({
       // Çoğu mağazada önce başlangıç ekranı ("Start a Brand New Gang Sheet") geliyor; bazılarında (Ohio, Custom Print AZ)
       // builder doğrudan düzenleyiciyle ("Auto Build" paneli + solda yükleme alanı) açılıyor
       const start = fr.getByText('Start a Brand New Gang Sheet');
-      const editor = fr.getByRole('button', { name: /^Upload Image\(s\)$/ });
+      // 30 Aralık builder güncellemesi: Auto Build paneli "Drop all your artwork here" + "Upload images" ile açılıyor,
+      // soldaki "Upload Image(s)" geç geliyor (Ohio, Custom Print AZ "Builder açılıyor" zaman aşımı)
+      const editor = fr.getByRole('button', { name: /^Upload Image\(s\)$/ })
+        .or(fr.getByRole('button', { name: /^Upload images$/ })).or(fr.getByText('Drop all your artwork here'));
       await start.or(editor).first().waitFor({ timeout: 60000 });
       if (await start.isVisible().catch(() => false)) await start.click();
       else notes.push('Builder başlangıç ekranı olmadan doğrudan düzenleyiciyle açıldı');
@@ -212,7 +215,8 @@ const builder = () => ({
       while (!(await placed.isVisible())) {
         if (Date.now() > deadline) throw new Error('Görsel sheet\'e yerleştirilemedi');
         // Düzenleyiciyle doğrudan açılan builder'da (Ohio, Custom Print AZ) görsel "Auto Build" paneline düşüyor: Apply ile sheet'e yerleşir
-        const apply = fr.getByRole('button', { name: /^Apply$/ }).first();
+        // Yeni sürümde Apply yerine "Build my sheet"
+        const apply = fr.getByRole('button', { name: /^(Apply|Build my sheet)$/ }).first();
         if (await apply.isVisible().catch(() => false)) {
           await apply.click().catch(() => {});
           await page.waitForTimeout(4000);
