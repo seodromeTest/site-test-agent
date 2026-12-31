@@ -112,6 +112,10 @@ async function deneme(ad, fn) {
     assert.ok(kapsam['alphadtfprint.com/dtf-transfers-by-size'].webp && kapsam['dtfnash.com/custom-dtf-transfers'].png);
     assert.equal(duzeltmeleriUygula(kapsam, uyarilar).length, 0, 'ikinci kez uygulanmaz');
   });
+  await deneme('GS Studio yeni sürüm (Alpha, 28 Aralık): _Print Ready yoksa link içeren tasarım alanı yeterli', () => {
+    const src = fs.readFileSync(`${__dirname}/run.js`, 'utf8');
+    assert.match(src, /flow\.linkOptional && !item\.properties\?\.\[fileKey\]/, 'linkOptional akışta alternatif tasarım alanı aranmalı');
+  });
   await deneme('saatlik.js: her ürün kendi sitesinde testi olan bir akış (pageCheck değil); gangsheet.com testten çıkarıldı', () => {
     const sites = fs.readdirSync(`${__dirname}/sites`).map(f => require(`./sites/${f}`));
     for (const u of SAATLIK.upload) {

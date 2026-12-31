@@ -183,6 +183,8 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
   geçti. Eski kayıtları ve açık uyarıları `kapsam.js` TEST_DOSYASI_DUZELTME `urunler` ile bir kez sessizce silinir (Düzeldi maili gitmez).
   Cloudlift artık sadece Arizona'da.
 - Legend `dtf-transfers-by-piece` ürününün adı "DTF Transfers by Piece - By Size" oldu.
+- 28 Aralık: Alpha'da GS Studio'nun yeni sürümü (gangsheeteditor.com) `_Print Ready` yazmıyor; `_Design Identity` / `_Download PNG`.
+  linkOptional akışta `_Print Ready` yoksa değeri link olan herhangi bir tasarım alanı yeterli (run.js Sepet doğrulama).
 
 ## Yanlış alarmları azaltma (16 Kasım, yapıldı)
 - "Sorun" sadece gerçek hatalı cevap (404/410, 5xx, bağlantı yok, boş koleksiyon, reddedilen sepet isteği). Hız sınırı (429)
