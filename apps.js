@@ -217,8 +217,9 @@ const builder = () => ({
         // Düzenleyiciyle doğrudan açılan builder'da (Ohio, Custom Print AZ) görsel "Auto Build" paneline düşüyor: Apply ile sheet'e yerleşir
         // Yeni sürümde Apply yerine "Build my sheet"
         const apply = fr.getByRole('button', { name: /^(Apply|Build my sheet)$/ }).first();
-        if (await apply.isVisible().catch(() => false)) {
-          await apply.click().catch(() => {});
+        // "Build my sheet" PressCheck penceresinin arkasında da görünür sayılıyor: pencere açıkken önce o ele alınır
+        if (await apply.isVisible().catch(() => false) && !(await pressCheck.isVisible().catch(() => false))) {
+          await apply.click({ timeout: 5000 }).catch(() => {});
           await page.waitForTimeout(4000);
           continue;
         }
