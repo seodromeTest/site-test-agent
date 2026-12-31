@@ -21,6 +21,14 @@ async function newPage(browser, opts) {
   await page.addLocatorHandler(page.locator('button.klaviyo-close-form').first(), async l => { await l.click({ force: true, timeout: 3000 }).catch(() => {}); }, { noWaitAfter: true });
   // Çerez penceresi (ör. Ohio) butonların önünü kapatabiliyor: çıkarsa reddet
   await page.addLocatorHandler(page.getByRole('button', { name: /^Decline all cookies$/i }).first(), async l => { await l.click({ timeout: 3000 }).catch(() => {}); }, { noWaitAfter: true });
+  // Mağazanın duyuru pencereleri (ör. Ohio "Happy New Year", <dialog id="ohio-ny27">): modal <dialog> açıkken sayfanın geri
+  // kalanı tıklanamıyor (30–31 Aralık Ohio "Sepete ekle" zaman aşımı). CSS ile gizlemek yetmez, kapatılmalı.
+  // Uygulamaların kendi pencerelerine (builder, PressCheck) dokunmamak için sadece "Close announcement" butonlu dialog.
+  const DUYURU = 'dialog[open]:has(button[aria-label="Close announcement" i])';
+  await page.addLocatorHandler(page.locator(DUYURU).first(), async l => {
+    await l.locator('button[aria-label="Close announcement" i]').first().click({ timeout: 3000 })
+      .catch(() => l.evaluate(d => d.close()).catch(() => {}));
+  }, { noWaitAfter: true });
   await page.addInitScript(() => {
     const s = document.createElement('style');
     // Judge.me kartları ve Klaviyo e-posta pop-up'ı ("Sign Up & Get 20% Off") butonların önünü kapatıyor

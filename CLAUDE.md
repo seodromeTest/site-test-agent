@@ -186,6 +186,16 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
 - 28 Aralık: Alpha'da GS Studio'nun yeni sürümü (gangsheeteditor.com) `_Print Ready` yazmıyor; `_Design Identity` / `_Download PNG`.
   linkOptional akışta `_Print Ready` yoksa değeri link olan herhangi bir tasarım alanı yeterli (run.js Sepet doğrulama).
 
+## 31 Aralık değişiklikleri (30 Aralık 13:00'ten beri Ohio/Custom Print AZ yanlış alarmları)
+- Ohio "Happy New Year" duyurusu modal `<dialog id="ohio-ny27">`: açıkken sayfa tıklanamıyor → Upload Studio ürünlerinde "Sepete ekle"
+  zaman aşımı (ACİL). `lib.js` newPage: "Close announcement" butonlu açık dialog'u kapatan locator handler (CSS ile gizlemek yetmez).
+- dripapps builder güncellemesi (doğrudan düzenleyiciyle açılan Ohio, Custom Print AZ): Auto Build paneli "Drop all your artwork here" +
+  "Upload images" ile açılıyor, soldaki "Upload Image(s)" geç geliyor; Apply yerine "Build my sheet". "Build my sheet" PressCheck
+  penceresinin arkasında da görünür sayılıyor → pencere açıkken atlanır. Canlı deneme (31 Aralık, mailsiz, PNG): Ohio 4 ürün,
+  Custom Print AZ 2 builder checkout'a kadar geçti.
+- Açık konu: bir ürün tamamen çalışmazken (ACİL adım) her saat farklı dosya türü takıldığı için tür başına uyarı her saat yeni mail
+  üretiyor (30–31 Aralık neredeyse saatte bir mail). Ürün başına tek mail önerildi; kullanıcı: "şimdilik kalsın" (31 Aralık).
+
 ## Yanlış alarmları azaltma (16 Kasım, yapıldı)
 - "Sorun" sadece gerçek hatalı cevap (404/410, 5xx, bağlantı yok, boş koleksiyon, reddedilen sepet isteği). Hız sınırı (429)
   ve güvenlik doğrulaması = "Kontrol edilemedi" (durum `yapilmadi`), sorun sayılmaz. Dış siteler (sosyal medya) otomatik
