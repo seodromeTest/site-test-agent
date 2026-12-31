@@ -194,7 +194,7 @@ permissions policy. Raporda "Tarayıcı konsolundaki hatalar" satırı artık sa
   penceresinin arkasında da görünür sayılıyor → pencere açıkken atlanır. Canlı deneme (31 Aralık, mailsiz, PNG): Ohio 4 ürün,
   Custom Print AZ 2 builder checkout'a kadar geçti.
 - Açık konu: bir ürün tamamen çalışmazken (ACİL adım) her saat farklı dosya türü takıldığı için tür başına uyarı her saat yeni mail
-  üretiyor (30–31 Aralık neredeyse saatte bir mail). Kullanıcıya önerildi, karar bekliyor.
+  üretiyor (30–31 Aralık neredeyse saatte bir mail). Ürün başına tek mail önerildi; kullanıcı: "şimdilik kalsın" (31 Aralık).
 
 ## Yanlış alarmları azaltma (16 Kasım, yapıldı)
 - "Sorun" sadece gerçek hatalı cevap (404/410, 5xx, bağlantı yok, boş koleksiyon, reddedilen sepet isteği). Hız sınırı (429)
